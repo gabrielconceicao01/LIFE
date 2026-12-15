@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: https://accounts.google.com/gsi/client; style-src 'self' file: https://accounts.google.com/gsi/style; img-src 'self' file: data: blob:; media-src 'self' file: blob:; connect-src https://lrclib.net https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; manifest-src 'self' file:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#120a05" id="themeColor">
+  <meta name="description" content="LIFE: player de música com vitrola. Funciona offline.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LIFE">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>LIFE</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="drive-logo" viewBox="0 0 87.3 78">
+      <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
+      <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
+      <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
+      <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
+      <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
+      <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
+    </symbol>
+  </svg>
+
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__disc">
+      <img src="assets/logo-disc.jpg" alt="" width="640" height="640" draggable="false">
+      <span class="intro__sheen"></span>
+      <span class="intro__hole"></span>
+    </div>
+  </div>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg__layer" id="bgA"></div>
+    <div class="bg__layer" id="bgB"></div>
+    <div class="bg__shade"></div>
+  </div>
+
+  <main class="app">
+    <header class="brand">
+      <div class="brand__row">
+        <img class="brand__logo" src="assets/logo.png" alt="" width="48" height="48" draggable="false">
+        <h1 class="brand__name">LIFE</h1>
+      </div>
+      <button type="button" class="drive-btn" id="driveOpen" aria-label="Abrir o Google Drive" title="Google Drive">
+        <svg viewBox="0 0 87.3 78" aria-hidden="true"><use href="#drive-logo"/></svg>
+      </button>
+    </header>
+
+    <div class="app__grid">
+      <section class="stage-wrap" aria-label="Vitrola">
+        <button type="button" class="stage" id="stage" aria-label="Abrir o disco">
+          <img class="stage__layer stage__layer--tint" src="assets/vitrola.png" alt="" draggable="false">
+          <canvas class="stage__layer" id="recordCanvas" aria-hidden="true"></canvas>
+          <img class="stage__layer stage__layer--tint" src="assets/arm.png" alt="" draggable="false">
+        </button>
+        <p class="hint">Toque na vitrola para ver o disco e o nome da música</p>
+      </section>
+
+      <section class="panel" aria-label="Player">
+        <div class="now">
+          <div class="now__cover" id="nowCover" data-empty="true" aria-hidden="true">♪</div>
+          <div class="now__text">
+            <p class="now__eyebrow" id="nowEyebrow">Nenhuma música</p>
+            <h2 class="now__title" id="nowTitle">Nenhuma música carregada</h2>
+            <p class="now__artist" id="nowArtist"></p>
+          </div>
+        </div>
+
+        <div class="seek">
+          <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Posição da música">
+          <div class="seek__time"><span id="timeCurrent">0:00</span><span id="timeTotal">0:00</span></div>
+        </div>
+
+        <div class="deck">
+          <div class="controls">
+            <button type="button" class="ctl js-prev" aria-label="Música anterior">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="ctl ctl--main js-toggle" data-playing="false" aria-label="Tocar">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="ctl js-next" aria-label="Próxima música">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5l10.5 7L4 19z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <div class="volume">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="range" id="volume" min="0" max="100" value="80" step="1" aria-label="Volume">
+            <span id="volumeLabel">80%</span>
+          </div>
+        </div>
+
+        <div class="add">
+          <input type="file" id="fileInput" class="sr-only" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus" multiple>
+          <label for="fileInput" class="btn">+ Adicionar músicas</label>
+          <span class="status" id="status" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="lyrics" id="lyrics" aria-label="Letra da música" aria-live="off">
+          <ul class="lyrics__list" id="lyricsList" hidden></ul>
+          <p class="lyrics__msg" id="lyricsMsg">A letra da música aparece aqui.</p>
+        </div>
+
+        <div class="playlist">
+          <h3>Playlist</h3>
+          <p class="playlist__empty" id="emptyMsg">Nenhuma música ainda. Adicione arquivos de áudio.</p>
+          <ul id="playlist"></ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal__backdrop" id="modalBackdrop"></div>
+    <div class="modal__card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__glass" aria-hidden="true"></div>
+      <div class="modal__body">
+        <button type="button" class="modal__close" id="modalClose" aria-label="Fechar">&times;</button>
+        <canvas class="modal__disc" id="bigCanvas" aria-hidden="true"></canvas>
+        <p class="modal__eyebrow" id="modalState">Nenhum disco</p>
+        <h2 class="modal__title" id="modalTitle">Nenhuma música carregada</h2>
+        <p class="modal__artist" id="modalArtist"></p>
+        <div class="controls">
+          <button type="button" class="ctl js-prev" aria-label="Música anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z" fill="currentColor"/></svg>
+          </button>
+          <button type="button" class="ctl ctl--main js-toggle" data-playing="false" aria-label="Tocar">
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" fill="currentColor"/></svg>
+          </button>
+          <button type="button" class="ctl js-next" aria-label="Próxima música">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5l10.5 7L4 19z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="driveModal" hidden>
+    <div class="modal__backdrop" id="driveBackdrop"></div>
+    <div class="modal__card modal__card--drive" id="driveCard" role="dialog" aria-modal="true" aria-labelledby="driveTitle">
+      <div class="modal__glass" aria-hidden="true"></div>
+      <div class="modal__body drive">
+        <button type="button" class="modal__close" id="driveClose" aria-label="Fechar">&times;</button>
+        <div class="drive__head">
+          <svg viewBox="0 0 87.3 78" aria-hidden="true"><use href="#drive-logo"/></svg>
+          <h2 id="driveTitle">Google Drive</h2>
+        </div>
+        <p class="drive__account" id="driveAccount" hidden></p>
+
+        <div class="drive__connect" id="driveConnect">
+          <p>Conecte sua conta para ouvir ou baixar as músicas do seu Drive. O LIFE só pede permissão de <strong>leitura</strong>: não altera nem apaga nada.</p>
+          <button type="button" class="btn" id="driveConnectBtn">Conectar com Google</button>
+          <p class="drive__setup" id="driveSetup" hidden></p>
+        </div>
+
+        <div class="drive__browser" id="driveBrowser" hidden>
+          <div class="drive__search">
+            <input type="search" id="driveSearch" placeholder="Pesquisar no Drive" maxlength="100" autocomplete="off" aria-label="Pesquisar músicas no Drive">
+            <button type="button" class="drive__btn drive__btn--main" id="driveSearchBtn">Buscar</button>
+            <button type="button" class="drive__btn" id="driveRefresh" aria-label="Atualizar a lista" title="Atualizar">↻</button>
+          </div>
+          <ul class="drive__list" id="driveList"></ul>
+          <button type="button" class="drive__btn drive__more" id="driveMore" hidden>Carregar mais</button>
+        </div>
+
+        <p class="drive__msg" id="driveMsg" role="status" aria-live="polite"></p>
+        <button type="button" class="btn btn--ghost drive__out" id="driveDisconnect" hidden>Desconectar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dropzone" id="dropzone" hidden>Solte as músicas aqui</div>
+
+  <script src="config.js"></script>
+  <script src="dist/main.js"></script>
+</body>
+</html>
