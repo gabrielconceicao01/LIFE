@@ -1,4 +1,4 @@
-# LIFE — player de música com vitrola
+# LIFE — Player de música com vitrola
 
 Player de música em formato de **vitrola antiga**: o disco gira no ritmo do som, as cores e o fundo seguem a capa
 da música, a letra sobe na tela sincronizada e tudo funciona **offline**. Roda como site, como app instalável (PWA)
